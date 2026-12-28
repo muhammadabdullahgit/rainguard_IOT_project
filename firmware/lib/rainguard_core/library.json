@@ -1,0 +1,7 @@
+{
+  "name": "rainguard_core",
+  "version": "1.0.0",
+  "description": "Hardware-independent sensing, TinyML and cover state-machine logic for RainGuard",
+  "frameworks": "*",
+  "platforms": "*"
+}
