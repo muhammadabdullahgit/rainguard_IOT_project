@@ -1,0 +1,99 @@
+{
+  "threshold_15_single": {
+    "false_activation_rate": 0.36,
+    "false_by_kind": {
+      "clear": 0,
+      "cloudy": 0,
+      "dew": 20,
+      "splash": 25,
+      "humid": 0
+    },
+    "dry_episodes": 125,
+    "rain_episodes": 75,
+    "missed": 0,
+    "extended_before_onset": 0,
+    "latency_s": {
+      "median": 3.9187892901313717,
+      "p95": 14.658221283406435,
+      "max": 25.17453612955842
+    },
+    "latency_median_by_kind": {
+      "shower": 4.275740338775563,
+      "drizzle": 9.2577428065282,
+      "storm": 1.2482607053527772
+    }
+  },
+  "threshold_30_single": {
+    "false_activation_rate": 0.2,
+    "false_by_kind": {
+      "clear": 0,
+      "cloudy": 0,
+      "dew": 0,
+      "splash": 25,
+      "humid": 0
+    },
+    "dry_episodes": 125,
+    "rain_episodes": 75,
+    "missed": 0,
+    "extended_before_onset": 0,
+    "latency_s": {
+      "median": 7.016897025993785,
+      "p95": 24.683317388769886,
+      "max": 34.17453612955842
+    },
+    "latency_median_by_kind": {
+      "shower": 7.904853075804908,
+      "drizzle": 19.18144668579629,
+      "storm": 2.2482607053527772
+    }
+  },
+  "threshold_30_debounced": {
+    "false_activation_rate": 0.2,
+    "false_by_kind": {
+      "clear": 0,
+      "cloudy": 0,
+      "dew": 0,
+      "splash": 25,
+      "humid": 0
+    },
+    "dry_episodes": 125,
+    "rain_episodes": 75,
+    "missed": 0,
+    "extended_before_onset": 0,
+    "latency_s": {
+      "median": 8.516897025993785,
+      "p95": 28.49298811519875,
+      "max": 38.08601856003918
+    },
+    "latency_median_by_kind": {
+      "shower": 9.404853075804908,
+      "drizzle": 22.966751903888962,
+      "storm": 3.7482607053527772
+    }
+  },
+  "rainguard": {
+    "false_activation_rate": 0.064,
+    "false_by_kind": {
+      "clear": 0,
+      "cloudy": 0,
+      "dew": 0,
+      "splash": 8,
+      "humid": 0
+    },
+    "dry_episodes": 125,
+    "rain_episodes": 75,
+    "missed": 0,
+    "extended_before_onset": 1,
+    "latency_s": {
+      "median": 2.4043373628232985,
+      "p95": 5.952983879836176,
+      "max": 16.96457869016399
+    },
+    "latency_median_by_kind": {
+      "shower": 2.84987799028886,
+      "drizzle": 4.003288324062851,
+      "storm": 1.8689549289680372
+    }
+  },
+  "note": "latency = rain onset to extend command; add 4 s cover travel for full protection"
+}
