@@ -1,0 +1,11 @@
+certs/
+ota-store/
+.env
+firmware/include/generated_certs.h
+firmware/.pio/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+wokwi.vcd
