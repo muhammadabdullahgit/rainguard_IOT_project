@@ -1,0 +1,15 @@
+{
+  "command_round_trip": {
+    "n": 300,
+    "median_ms": 52.5,
+    "p95_ms": 97.7,
+    "max_ms": 100.7
+  },
+  "commands_lost": 0,
+  "telemetry_delivery": {
+    "n": 31,
+    "median_ms": 1.5,
+    "p95_ms": 30.5,
+    "max_ms": 42.9
+  }
+}
