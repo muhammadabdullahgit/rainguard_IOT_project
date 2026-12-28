@@ -1,0 +1,31 @@
+# User name = CN of the client certificate. Anything not listed is denied.
+
+# A device may only write its own data and read its own commands.
+pattern write rainguard/v1/%u/telemetry
+pattern write rainguard/v1/%u/event
+pattern write rainguard/v1/%u/status
+pattern write rainguard/v1/%u/ack
+pattern read rainguard/v1/%u/cmd
+pattern read rainguard/v1/%u/sim
+
+user analytics
+topic read rainguard/v1/+/telemetry
+topic read rainguard/v1/+/event
+topic read rainguard/v1/+/status
+topic read rainguard/v1/+/ack
+topic write rainguard/v1/+/alert
+
+user console
+topic read rainguard/v1/+/telemetry
+topic read rainguard/v1/+/event
+topic read rainguard/v1/+/status
+topic read rainguard/v1/+/ack
+topic read rainguard/v1/+/alert
+topic write rainguard/v1/+/cmd
+topic write rainguard/v1/+/sim
+
+# Used by the measurement and system-test scripts.
+user tester
+topic read rainguard/v1/#
+topic write rainguard/v1/+/cmd
+topic write rainguard/v1/+/sim
