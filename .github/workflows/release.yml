@@ -1,0 +1,34 @@
+# Tag v1.2.3 -> firmware built with that version, signed, attached to a GitHub release.
+# Needs two repository secrets:
+#   OTA_SIGNING_KEY   content of certs/ota_signing.key
+#   FIRMWARE_CERTS_H  content of firmware/include/generated_certs.h
+# The image embeds a device key, so keep the repository private or drop the upload step.
+name: release
+on:
+  push: {tags: ["v*.*.*"]}
+permissions: {contents: write}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install platformio==6.1.16 cryptography==44.0.0
+      - name: Build and sign
+        env:
+          KEY: ${{ secrets.OTA_SIGNING_KEY }}
+          HEADER: ${{ secrets.FIRMWARE_CERTS_H }}
+        run: |
+          test -n "$KEY" && test -n "$HEADER"
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p certs
+          (umask 077; printf '%s\n' "$KEY" > certs/ota_signing.key)
+          printf '%s\n' "$HEADER" > firmware/include/generated_certs.h
+          sed -i "s/RG_VERSION=.*/RG_VERSION=\\\\\"$VERSION\\\\\"/" firmware/platformio.ini
+          pio run -d firmware
+          python -m security.sign_firmware --target esp32 --version "$VERSION" --file firmware/.pio/build/esp32dev/firmware.bin
+          rm certs/ota_signing.key
+      - run: gh release create "$GITHUB_REF_NAME" ota-store/* --generate-notes
+        env: {GH_TOKEN: "${{ github.token }}"}
