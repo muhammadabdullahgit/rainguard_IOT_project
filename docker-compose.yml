@@ -1,0 +1,138 @@
+# docker compose up --build        -> whole system
+# docker compose run --rm tests    -> unit, security and system tests
+name: rainguard
+
+x-py: &py
+  image: rainguard/services:1.0.0
+  pull_policy: never    # built once by "bootstrap", never downloaded
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &env
+    MQTT_HOST: mosquitto
+    RG_CERTS: /certs
+  volumes: ["./certs:/certs:ro"]
+  depends_on: &after-broker
+    bootstrap: {condition: service_completed_successfully}
+    mosquitto: {condition: service_healthy}
+
+services:
+  bootstrap:            # one-shot: certificates, firmware header, demo OTA release
+    image: rainguard/services:1.0.0
+    build: {context: ., dockerfile: services/Dockerfile}
+    user: root
+    command: python -m services.bootstrap
+    environment:
+      RG_CERTS: /certs
+      RG_OTA_STORE: /ota-store
+      RG_CERT_HEADER: /fw/generated_certs.h
+    volumes: ["./certs:/certs", "./ota-store:/ota-store", "./firmware/include:/fw"]
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports: ["8883:8883"]
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/acl:/mosquitto/config/acl:ro
+      - ./certs:/certs:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8883"]
+      interval: 5s
+      retries: 12
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+
+  ota:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["8443:8443"]
+    volumes:
+      - ./infra/nginx/ota.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/certs:ro
+      - ./ota-store:/srv/ota:ro
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+
+  influxdb:
+    image: influxdb:2.7-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-rainguard-dev}
+      DOCKER_INFLUXDB_INIT_ORG: rainguard
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-dev-only-token}
+    volumes: [influx-data:/var/lib/influxdb2]
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      retries: 24
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-rainguard-dev}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"          # view-only, and bound to localhost
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/dashboards/rainguard.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-dev-only-token}
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/dashboards:ro
+    depends_on:
+      influxdb: {condition: service_healthy}
+
+  analytics:
+    <<: *py
+    command: python -m services.analytics.main
+    environment:
+      <<: *env
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-dev-only-token}
+    depends_on:
+      <<: *after-broker
+      influxdb: {condition: service_healthy}
+
+  console:
+    <<: *py
+    command: uvicorn services.console.main:app --host 0.0.0.0 --port 8080 --no-access-log
+    ports: ["127.0.0.1:8080:8080"]
+
+  twin:
+    <<: *py
+    command: python -m services.sim.main
+    environment:
+      <<: *env
+      DEVICE_ID: rg-twin-01
+      OTA_URL: https://ota:8443
+
+  tests:
+    <<: *py
+    profiles: [test]
+    restart: "no"
+    command: pytest -q -p no:cacheprovider tests
+    environment:
+      <<: *env
+      RG_SYSTEM_TEST: "1"
+      OTA_URL: https://ota:8443
+      CONSOLE_URL: http://console:8080
+    depends_on:
+      <<: *after-broker
+      twin: {condition: service_started}
+      console: {condition: service_started}
+      ota: {condition: service_started}
+      analytics: {condition: service_started}
+
+volumes:
+  mosquitto-data:
+  influx-data:

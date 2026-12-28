@@ -1,0 +1,11 @@
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+firmware/.pio
+certs
+ota-store
+report
+docs
+.env
+firmware/include/generated_certs.h
