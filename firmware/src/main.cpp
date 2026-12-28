@@ -64,7 +64,7 @@ static void taskSense(void*) {
 static void execute(const CommandMsg& c, rg::CoverFsm& fsm, bool raining) {
   const rg::CmdResult r = fsm.command(c.cmd, millis(), raining);
   static const char* names[] = {"", "EXTEND", "RETRACT", "AUTO", "RESET"};
-  Serial.printf("[cmd] %s from %s: %s\n", names[(int)c.cmd], c.id[0] ? "cloud" : "button", rg::toString(r));
+  Serial.printf("[cmd] %s from %s: %s\r\n", names[(int)c.cmd], c.id[0] ? "cloud" : "button", rg::toString(r));
   if (!c.id[0]) return;
   OutMsg o = {};
   o.kind = OutKind::Ack;
@@ -95,7 +95,7 @@ static void taskControl(void*) {
 
     rg::Transition t;
     while (fsm.popTransition(t)) {
-      Serial.printf("[fsm] %s -> %s (%s)\n", rg::toString(t.from), rg::toString(t.to), rg::toString(t.reason));
+      Serial.printf("[fsm] %s -> %s (%s)\r\n", rg::toString(t.from), rg::toString(t.to), rg::toString(t.reason));
       OutMsg o = {};
       o.kind = OutKind::Transition;
       o.ts_ms = epochMs();
@@ -114,7 +114,7 @@ static void taskUi(void*) {
     hal::showStatus(s, net::online());
     if (millis() - lastLog >= 5000) {
       lastLog = millis();
-      Serial.printf("[ui] wet %.0f%% hum %.0f%% temp %.1fC light %.0f%% | class %d (%.2f) | %s %s | model %uus heap %u\n",
+      Serial.printf("[ui] wet %.0f%% hum %.0f%% temp %.1fC light %.0f%% | class %d (%.2f) | %s %s | model %uus heap %u\r\n",
                     s.sample.wet_pct, s.sample.hum_pct, s.sample.temp_c, s.sample.light_pct, (int)s.decision.cls,
                     s.decision.prob[(int)s.decision.cls], rg::toString(s.state), rg::toString(s.mode),
                     (unsigned)s.infer_us, (unsigned)ESP.getFreeHeap());

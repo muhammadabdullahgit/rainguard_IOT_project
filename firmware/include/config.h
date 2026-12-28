@@ -35,6 +35,7 @@ constexpr char kHost[] = "host.wokwi.internal";  // the PC running Docker Compos
 constexpr int kMqttPort = 8883;
 constexpr int kOtaPort = 8443;
 constexpr uint32_t kMaxCommandAgeMs = 30000;
+constexpr uint32_t kClockSyncMs = 15000;  // Wokwi runs slower than real time; use 3600000 on hardware
 }  // namespace cfg
 
 #ifndef RG_VERSION

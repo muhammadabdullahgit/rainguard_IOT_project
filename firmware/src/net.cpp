@@ -3,6 +3,7 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <esp_ota_ops.h>
+#include <esp_sntp.h>
 #include <mqtt_client.h>
 
 #include <atomic>
@@ -183,6 +184,7 @@ void taskNet(void*) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(cfg::kWifiSsid, cfg::kWifiPass, cfg::kWifiChannel);
+  sntp_set_sync_interval(cfg::kClockSyncMs);
   configTime(0, 0, "pool.ntp.org", "time.google.com");
   uint32_t lastTelemetry = 0, wifiSince = 0;
   bool announced = false;
