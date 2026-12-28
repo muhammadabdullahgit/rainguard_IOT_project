@@ -87,6 +87,7 @@ class DeviceState:
         self.flat = {"wet": Flatline(), "light": Flatline()}
         self.ctx, self.travel = WetContext(), TravelTrend()
         self.online = None
+        self.jumping: set[str] = set()
 
 
 class Analytics:
@@ -122,8 +123,10 @@ class Analytics:
             self.store(line("telemetry", device, body, ts))
             for k, det in s.z.items():
                 score = det.update(body[k]) if body.get("dht_ok", True) else None
-                if score is not None:
-                    self.alert(device, "POINT_ANOMALY", "warning", f"{k}={body[k]} is {score:+.1f} sigma", ts)
+                if score is not None and k not in s.jumping:  # one alert per jump, not one per sample
+                    name = {"temp": "temperature", "hum": "humidity"}[k]
+                    self.alert(device, "POINT_ANOMALY", "warning", f"sudden {name} change to {body[k]}", ts)
+                (s.jumping.discard if score is None else s.jumping.add)(k)
             if device.startswith("rg-twin"):  # Wokwi potentiometers are legitimately constant
                 for k, det in s.flat.items():
                     if det.update(body[k]):
