@@ -1,0 +1,65 @@
+{
+  "model": "MLP 8-16-8-3, ReLU, int8 weights and activations, int32 bias",
+  "parameters": 307,
+  "weights_bytes_int8": 388,
+  "weights_bytes_float32": 1228,
+  "chosen_seed": 2,
+  "val_macro_f1_float": 0.8384,
+  "samples": {
+    "train": 357600,
+    "val": 89400,
+    "test": 149000
+  },
+  "scenarios": {
+    "train": 480,
+    "val": 120,
+    "test": 200
+  },
+  "sample_period_s": 0.5,
+  "test_float": {
+    "accuracy": 0.8932,
+    "macro_f1": 0.8195
+  },
+  "test_int8": {
+    "accuracy": 0.899,
+    "macro_f1": 0.8246
+  },
+  "int8_float_agreement": 0.9628,
+  "per_class_int8": {
+    "CLEAR": {
+      "precision": 0.983,
+      "recall": 0.8976,
+      "f1-score": 0.9383,
+      "support": 126804.0
+    },
+    "RISK": {
+      "precision": 0.4255,
+      "recall": 0.8316,
+      "f1-score": 0.5629,
+      "support": 11250.0
+    },
+    "RAIN": {
+      "precision": 0.9605,
+      "recall": 0.9849,
+      "f1-score": 0.9726,
+      "support": 10946.0
+    }
+  },
+  "confusion_int8": [
+    [
+      113816,
+      12549,
+      439
+    ],
+    [
+      1891,
+      9355,
+      4
+    ],
+    [
+      83,
+      82,
+      10781
+    ]
+  ]
+}

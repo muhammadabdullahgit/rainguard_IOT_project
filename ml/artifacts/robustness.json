@@ -1,0 +1,68 @@
+{
+  "stress": {
+    "nominal": {
+      "false_activation_rate": 0.064,
+      "missed": 0,
+      "median_s": 2.4,
+      "p95_s": 6.0
+    },
+    "plate at 60% sensitivity": {
+      "false_activation_rate": 0.024,
+      "missed": 0,
+      "median_s": 3.2,
+      "p95_s": 7.9
+    },
+    "plate at 30% sensitivity": {
+      "false_activation_rate": 0.024,
+      "missed": 0,
+      "median_s": 4.5,
+      "p95_s": 11.1
+    },
+    "plate noise +3 points": {
+      "false_activation_rate": 0.184,
+      "missed": 0,
+      "median_s": 0.3,
+      "p95_s": 5.2
+    },
+    "humidity reads 8 points high": {
+      "false_activation_rate": 0.072,
+      "missed": 0,
+      "median_s": 2.4,
+      "p95_s": 6.0
+    },
+    "humidity reads 8 points low": {
+      "false_activation_rate": 0.064,
+      "missed": 0,
+      "median_s": 2.4,
+      "p95_s": 6.0
+    },
+    "DHT22 failed": {
+      "false_activation_rate": 0.2,
+      "missed": 0,
+      "median_s": 12.9,
+      "p95_s": 39.1
+    }
+  },
+  "ablation": {
+    "all features": {
+      "macro_f1": 0.82,
+      "rain_f1": 0.968
+    },
+    "without roughness": {
+      "macro_f1": 0.805,
+      "rain_f1": 0.97
+    },
+    "without humidity group": {
+      "macro_f1": 0.83,
+      "rain_f1": 0.946
+    },
+    "without light group": {
+      "macro_f1": 0.765,
+      "rain_f1": 0.957
+    },
+    "wetness features only": {
+      "macro_f1": 0.533,
+      "rain_f1": 0.923
+    }
+  }
+}
